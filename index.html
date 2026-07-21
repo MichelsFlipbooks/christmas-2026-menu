@@ -52,8 +52,14 @@
     </button>
 
     <div class="mf-book" id="mf-book" role="group" aria-roledescription="flipbook" aria-label="Menu pages">
-      <img class="mf-page mf-page--current" id="page-current" src="" alt="">
-      <img class="mf-page mf-page--flipping" id="page-flipping" src="" alt="" aria-hidden="true">
+      <div class="mf-spread mf-spread--current" id="spread-current">
+        <img class="mf-page" id="page-current-a" src="" alt="">
+        <img class="mf-page" id="page-current-b" src="" alt="" hidden>
+      </div>
+      <div class="mf-spread mf-spread--flipping" id="spread-flipping" aria-hidden="true">
+        <img class="mf-page" id="page-flipping-a" src="" alt="">
+        <img class="mf-page" id="page-flipping-b" src="" alt="" hidden>
+      </div>
     </div>
 
     <button type="button" class="mf-arrow mf-arrow--next" id="btn-next" aria-label="Next page">
@@ -117,7 +123,10 @@
 <div class="mf-zoom-modal" id="zoom-modal" hidden role="dialog" aria-modal="true" aria-label="Zoomed page view">
   <button type="button" class="mf-icon-btn mf-zoom-modal__close" id="btn-close-zoom" aria-label="Close zoom view">✕</button>
   <div class="mf-zoom-modal__viewport" id="zoom-viewport">
-    <img id="zoom-image" src="" alt="Zoomed menu page">
+    <div class="mf-zoom-modal__content" id="zoom-content">
+      <img id="zoom-image" src="" alt="Zoomed menu page">
+      <img id="zoom-image-b" src="" alt="" hidden>
+    </div>
   </div>
   <div class="mf-zoom-modal__hint">Scroll, pinch, or use the buttons to zoom. Drag to pan.</div>
   <div class="mf-zoom-modal__controls">

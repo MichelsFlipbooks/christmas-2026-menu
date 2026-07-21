@@ -7,6 +7,14 @@
 
    You should not need to edit this file to launch a new menu. If Tanya
    needs a new menu, edit menu-content.js in that project's folder instead.
+
+   TWO-PAGE SPREADS: on screens wider than 900px the book shows two pages
+   side by side, like an open book — the cover and the very last page are
+   always shown alone, and everything in between pairs up (2+3, 4+5, ...).
+   On screens 900px and narrower it automatically falls back to one page
+   at a time, since two portrait pages side by side would be too small to
+   read on a phone. The 900px breakpoint here must match the one in
+   style.css (search for "900px" in both files if it ever needs changing).
    ========================================================================== */
 
 (function () {
@@ -22,8 +30,12 @@
     errorMessage: document.getElementById("mf-error-message"),
     retryBtn: document.getElementById("mf-retry-btn"),
     bookWrap: document.getElementById("mf-book-wrap"),
-    pageCurrent: document.getElementById("page-current"),
-    pageFlipping: document.getElementById("page-flipping"),
+    book: document.getElementById("mf-book"),
+    spreadCurrentA: document.getElementById("page-current-a"),
+    spreadCurrentB: document.getElementById("page-current-b"),
+    spreadFlipping: document.getElementById("spread-flipping"),
+    spreadFlippingA: document.getElementById("page-flipping-a"),
+    spreadFlippingB: document.getElementById("page-flipping-b"),
     btnPrev: document.getElementById("btn-prev"),
     btnNext: document.getElementById("btn-next"),
     tapPrev: document.getElementById("tapzone-prev"),
@@ -36,7 +48,9 @@
     btnCloseThumbs: document.getElementById("btn-close-thumbs"),
     btnZoom: document.getElementById("btn-zoom"),
     zoomModal: document.getElementById("zoom-modal"),
+    zoomContent: document.getElementById("zoom-content"),
     zoomImage: document.getElementById("zoom-image"),
+    zoomImageB: document.getElementById("zoom-image-b"),
     zoomViewport: document.getElementById("zoom-viewport"),
     btnCloseZoom: document.getElementById("btn-close-zoom"),
     btnZoomIn: document.getElementById("btn-zoom-in"),
@@ -59,7 +73,10 @@
     announcer: document.getElementById("sr-announcer"),
   };
 
-  let currentIndex = 0;      // zero-based index into DATA.pages
+  const mqWide = window.matchMedia("(min-width: 901px)"); // keep in sync with style.css 900px breakpoint
+
+  let spreads = [];          // array of page-index arrays, e.g. [[0],[1,2],[3,4],...,[17]]
+  let currentSpreadIndex = 0;
   let isFlipping = false;
   let zoomLevel = 1;
   let panX = 0, panY = 0;
@@ -80,19 +97,23 @@
     els.pageTotal.textContent = DATA.pages.length;
     els.pageJumpInput.max = DATA.pages.length;
 
+    buildSpreads();
+
     preloadImage(DATA.pages[0].image)
       .then(() => {
-        renderPage(0, { announce: false });
+        renderSpread(0, { announce: false });
         els.loading.hidden = true;
         els.bookWrap.hidden = false;
-        // Preload the next page quietly so the first flip feels instant
-        if (DATA.pages[1]) preloadImage(DATA.pages[1].image);
+        // Preload the next spread quietly so the first flip feels instant
+        const nextSpread = spreads[1];
+        if (nextSpread) nextSpread.forEach((i) => preloadImage(DATA.pages[i].image));
       })
       .catch(() => showError("The first page image could not be loaded. Check your internet connection and try again."));
 
     bindEvents();
     setCssHeightVars();
     window.addEventListener("resize", setCssHeightVars);
+    mqWide.addEventListener("change", handleModeChange);
   }
 
   function setCssHeightVars() {
@@ -120,6 +141,46 @@
       img.onerror = () => reject(src);
       img.src = src;
     });
+  }
+
+  // -------------------------------------------------------------------
+  // SPREAD PAIRING
+  // -------------------------------------------------------------------
+  // Builds the list of "spreads" (one or two page indices shown together).
+  // The cover (first page) and the very last page are always shown alone,
+  // like the front/back cover of a real book; everything in between pairs
+  // up left-right. On narrow screens every page is its own spread.
+  function buildSpreads() {
+    const n = DATA.pages.length;
+    spreads = [];
+    if (n === 0) return;
+
+    if (!mqWide.matches) {
+      for (let i = 0; i < n; i++) spreads.push([i]);
+      return;
+    }
+
+    spreads.push([0]);
+    let i = 1;
+    while (i < n - 1) {
+      spreads.push([i, i + 1]);
+      i += 2;
+    }
+    if (i === n - 1) spreads.push([i]); // leftover single page (back cover)
+  }
+
+  function spreadIndexForPage(pageIndex) {
+    for (let s = 0; s < spreads.length; s++) {
+      if (spreads[s].indexOf(pageIndex) !== -1) return s;
+    }
+    return 0;
+  }
+
+  function handleModeChange() {
+    const anchorPage = spreads[currentSpreadIndex] ? spreads[currentSpreadIndex][0] : 0;
+    buildSpreads();
+    currentSpreadIndex = spreadIndexForPage(anchorPage);
+    renderSpread(currentSpreadIndex, { announce: false });
   }
 
   // -------------------------------------------------------------------
@@ -205,51 +266,92 @@
   // -------------------------------------------------------------------
   // PAGE RENDERING + FLIP ANIMATION
   // -------------------------------------------------------------------
-  function renderPage(index, opts) {
+  function setSpreadImages(imgA, imgB, indices) {
+    const p1 = DATA.pages[indices[0]];
+    imgA.src = p1.image;
+    imgA.alt = p1.alt || ("Menu page " + (indices[0] + 1));
+    imgA.hidden = false;
+
+    if (indices.length === 2) {
+      const p2 = DATA.pages[indices[1]];
+      imgB.src = p2.image;
+      imgB.alt = p2.alt || ("Menu page " + (indices[1] + 1));
+      imgB.hidden = false;
+    } else {
+      imgB.hidden = true;
+      imgB.removeAttribute("src");
+    }
+  }
+
+  function updateBookAspect(pageCount) {
+    els.book.classList.toggle("mf-book--double", pageCount === 2);
+  }
+
+  function spreadAnnouncement(indices) {
+    if (indices.length === 1) {
+      const p = DATA.pages[indices[0]];
+      return "Page " + (indices[0] + 1) + " of " + DATA.pages.length + (p.alt ? ": " + p.alt : "");
+    }
+    return "Pages " + (indices[0] + 1) + " and " + (indices[1] + 1) + " of " + DATA.pages.length;
+  }
+
+  function renderSpread(spreadIndex, opts) {
     opts = opts || {};
-    const page = DATA.pages[index];
-    els.pageCurrent.src = page.image;
-    els.pageCurrent.alt = page.alt || ("Menu page " + (index + 1));
-    els.pageJumpInput.value = index + 1;
+    const indices = spreads[spreadIndex];
+    setSpreadImages(els.spreadCurrentA, els.spreadCurrentB, indices);
+    updateBookAspect(indices.length);
+    els.pageJumpInput.value = indices[0] + 1;
     updateArrowState();
     updateThumbActive();
     if (opts.announce !== false) {
-      announce("Page " + (index + 1) + " of " + DATA.pages.length + (page.alt ? ": " + page.alt : ""));
+      announce(spreadAnnouncement(indices));
     }
-    // Warm the cache for neighbouring pages so flips feel instant
-    if (DATA.pages[index + 1]) preloadImage(DATA.pages[index + 1].image);
-    if (DATA.pages[index - 1]) preloadImage(DATA.pages[index - 1].image);
+    // Warm the cache for neighbouring spreads so flips feel instant
+    const nextSpread = spreads[spreadIndex + 1];
+    const prevSpread = spreads[spreadIndex - 1];
+    if (nextSpread) nextSpread.forEach((i) => preloadImage(DATA.pages[i].image));
+    if (prevSpread) prevSpread.forEach((i) => preloadImage(DATA.pages[i].image));
   }
 
-  function goToPage(newIndex, direction) {
+  function goToSpread(newIndex, direction) {
     if (isFlipping) return;
-    if (newIndex < 0 || newIndex >= DATA.pages.length) return;
+    if (newIndex < 0 || newIndex >= spreads.length) return;
 
-    const nextPage = DATA.pages[newIndex];
+    const currentIndices = spreads[currentSpreadIndex];
+    const nextIndices = spreads[newIndex];
     isFlipping = true;
 
-    els.pageFlipping.src = direction === "next" ? els.pageCurrent.src : nextPage.image;
-    els.pageFlipping.classList.remove("is-flipping-next", "is-flipping-prev");
+    // The flipping layer shows whichever spread is being covered by the
+    // turn: the spread we're leaving when going forward, the spread we're
+    // revealing when going backward.
+    if (direction === "next") {
+      setSpreadImages(els.spreadFlippingA, els.spreadFlippingB, currentIndices);
+    } else {
+      setSpreadImages(els.spreadFlippingA, els.spreadFlippingB, nextIndices);
+    }
+    updateBookAspect(nextIndices.length);
+
+    els.spreadFlipping.classList.remove("is-flipping-next", "is-flipping-prev");
     // Force reflow so the animation restarts cleanly every time
-    void els.pageFlipping.offsetWidth;
-    els.pageFlipping.classList.add(direction === "next" ? "is-flipping-next" : "is-flipping-prev");
+    void els.spreadFlipping.offsetWidth;
+    els.spreadFlipping.classList.add(direction === "next" ? "is-flipping-next" : "is-flipping-prev");
 
     const finish = () => {
-      els.pageFlipping.classList.remove("is-flipping-next", "is-flipping-prev");
-      currentIndex = newIndex;
-      renderPage(currentIndex);
+      els.spreadFlipping.classList.remove("is-flipping-next", "is-flipping-prev");
+      currentSpreadIndex = newIndex;
+      renderSpread(currentSpreadIndex);
       isFlipping = false;
-      els.pageFlipping.removeEventListener("animationend", finish);
+      els.spreadFlipping.removeEventListener("animationend", finish);
     };
-    els.pageFlipping.addEventListener("animationend", finish);
+    els.spreadFlipping.addEventListener("animationend", finish);
   }
 
-  function nextPage() { goToPage(currentIndex + 1, "next"); }
-  function prevPage() { goToPage(currentIndex - 1, "prev"); }
+  function nextPage() { goToSpread(currentSpreadIndex + 1, "next"); }
+  function prevPage() { goToSpread(currentSpreadIndex - 1, "prev"); }
 
   function updateArrowState() {
-    els.btnPrev.disabled = currentIndex === 0;
-    els.btnNext.disabled = currentIndex === DATA.pages.length - 1;
+    els.btnPrev.disabled = currentSpreadIndex === 0;
+    els.btnNext.disabled = currentSpreadIndex === spreads.length - 1;
     els.tapPrev.disabled = els.btnPrev.disabled;
     els.tapNext.disabled = els.btnNext.disabled;
   }
@@ -269,8 +371,10 @@
         '<img src="' + page.image + '" alt="" loading="lazy">' +
         '<span class="mf-thumb__num">' + (i + 1) + "</span>";
       btn.addEventListener("click", () => {
-        const dir = i > currentIndex ? "next" : "prev";
-        currentIndex === i ? null : (goToPage(i, dir));
+        const targetSpread = spreadIndexForPage(i);
+        if (targetSpread !== currentSpreadIndex) {
+          goToSpread(targetSpread, targetSpread > currentSpreadIndex ? "next" : "prev");
+        }
         closeThumbnails();
       });
       els.thumbGrid.appendChild(btn);
@@ -278,8 +382,9 @@
   }
 
   function updateThumbActive() {
+    const current = spreads[currentSpreadIndex] || [];
     els.thumbGrid.querySelectorAll(".mf-thumb").forEach((el, i) => {
-      el.classList.toggle("is-current", i === currentIndex);
+      el.classList.toggle("is-current", current.indexOf(i) !== -1);
     });
   }
 
@@ -296,15 +401,16 @@
   // ZOOM MODAL
   // -------------------------------------------------------------------
   function openZoom() {
-    els.zoomImage.src = els.pageCurrent.src;
-    els.zoomImage.alt = els.pageCurrent.alt;
+    const indices = spreads[currentSpreadIndex];
+    setSpreadImages(els.zoomImage, els.zoomImageB, indices);
+    els.zoomContent.classList.toggle("mf-zoom-modal__content--double", indices.length === 2);
     zoomLevel = 1; panX = 0; panY = 0;
     applyZoomTransform();
     els.zoomModal.hidden = false;
   }
   function closeZoom() { els.zoomModal.hidden = true; }
   function applyZoomTransform() {
-    els.zoomImage.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoomLevel + ")";
+    els.zoomContent.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoomLevel + ")";
   }
   function zoomIn() { zoomLevel = Math.min(zoomLevel + 0.4, 4); applyZoomTransform(); }
   function zoomOut() { zoomLevel = Math.max(zoomLevel - 0.4, 1); if (zoomLevel === 1) { panX = 0; panY = 0; } applyZoomTransform(); }
@@ -364,9 +470,10 @@
     els.pageJumpInput.addEventListener("change", () => {
       const target = parseInt(els.pageJumpInput.value, 10) - 1;
       if (!isNaN(target) && target >= 0 && target < DATA.pages.length) {
-        goToPage(target, target > currentIndex ? "next" : "prev");
+        const targetSpread = spreadIndexForPage(target);
+        goToSpread(targetSpread, targetSpread > currentSpreadIndex ? "next" : "prev");
       } else {
-        els.pageJumpInput.value = currentIndex + 1;
+        els.pageJumpInput.value = spreads[currentSpreadIndex][0] + 1;
       }
       // Give focus back to the page so arrow-key navigation works again
       // immediately after jumping to a page number.
@@ -415,8 +522,8 @@
 
       if (e.key === "ArrowRight") nextPage();
       if (e.key === "ArrowLeft") prevPage();
-      if (e.key === "Home") goToPage(0, "prev");
-      if (e.key === "End") goToPage(DATA.pages.length - 1, "next");
+      if (e.key === "Home") goToSpread(0, "prev");
+      if (e.key === "End") goToSpread(spreads.length - 1, "next");
     });
 
     // Touch swipe on the book itself

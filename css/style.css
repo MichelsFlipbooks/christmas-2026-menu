@@ -138,37 +138,56 @@ a { text-decoration: none; color: inherit; }
   position: relative;
   height: 92%;
   max-height: 900px;
-  aspect-ratio: 924 / 1316; /* matches Michels menu page proportions */
+  aspect-ratio: 924 / 1316; /* single page — matches Michels menu page proportions */
   perspective: 2400px;
   box-shadow: var(--shadow-strong);
   border-radius: 4px;
   background: var(--michels-cream);
 }
+.mf-book--double {
+  aspect-ratio: 1848 / 1316; /* two-page spread (desktop/tablet only — see media query) */
+}
 
-.mf-page {
+/* A "spread" is one or two pages shown together. Current and flipping
+   spreads stack on top of each other; .mf-page is a flex child so it
+   automatically fills the spread whether it's showing one page or two. */
+.mf-spread {
   position: absolute;
   inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform-origin: right center;
+}
+.mf-page {
+  flex: 1 1 0%;
   width: 100%;
   height: 100%;
   object-fit: contain;
   background: var(--michels-cream);
-  border-radius: 4px;
-  backface-visibility: hidden;
-  transform-origin: right center;
+  display: block;
 }
-.mf-page--flipping {
+/* faint centre seam when two pages are shown side by side */
+.mf-page + .mf-page:not([hidden]) {
+  border-left: 1px solid rgba(0,0,0,.08);
+}
+
+.mf-spread--flipping {
   transform-style: preserve-3d;
   transform: rotateY(0deg);
   z-index: 5;
   pointer-events: none;
   visibility: hidden;
 }
-.mf-page--flipping.is-flipping-next {
+.mf-spread--flipping.is-flipping-next {
   visibility: visible;
   transform-origin: left center;
   animation: mf-flip-next var(--mf-flip-duration, 550ms) ease-in-out forwards;
 }
-.mf-page--flipping.is-flipping-prev {
+.mf-spread--flipping.is-flipping-prev {
   visibility: visible;
   transform-origin: right center;
   animation: mf-flip-prev var(--mf-flip-duration, 550ms) ease-in-out forwards;
@@ -350,11 +369,19 @@ a { text-decoration: none; color: inherit; }
   touch-action: none;
   cursor: grab;
 }
-.mf-zoom-modal__viewport img {
+.mf-zoom-modal__content {
+  display: flex;
+  gap: 2px;
+  transition: transform .12s ease-out;
+}
+.mf-zoom-modal__content img {
   max-width: 92vw;
   max-height: 78vh;
-  transition: transform .12s ease-out;
   user-select: none;
+  display: block;
+}
+.mf-zoom-modal__content--double img {
+  max-width: 46vw; /* two pages side by side must share the available width */
 }
 .mf-zoom-modal__close {
   position: absolute; top: 14px; right: 14px;
@@ -412,6 +439,11 @@ a { text-decoration: none; color: inherit; }
   .mf-arrow { display: none; }
   .mf-tapzone { display: block; }
   .mf-book { height: 88%; }
+  /* Two-page spreads are desktop/tablet only — this is a safety net so a
+     spread never renders wide on a phone even before JS has run. The JS
+     breakpoint below matches this 900px value; keep them in sync. */
+  .mf-book--double { aspect-ratio: 924 / 1316; }
+  .mf-zoom-modal__content--double img { max-width: 92vw; }
 }
 
 @media (max-width: 640px) {
