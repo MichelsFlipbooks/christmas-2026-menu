@@ -1,0 +1,44 @@
+/* ==========================================================================
+   MICHELS BRAND THEME
+   --------------------------------------------------------------------------
+   This file holds the "look" of every Michels flipbook: colours and fonts.
+   Change a value here (or in a project's own copy of this file) and the
+   whole flipbook updates — you do not need to touch any other file.
+
+   NOTE ON COLOURS: --michels-navy and --michels-navy-dark were sampled
+   directly from the supplied Michels logo, so they are exact brand colours.
+
+   NOTE ON THE GOLD ACCENT AND FONTS: Michels did not supply an accent
+   colour or font files, so --michels-gold and the two font choices below
+   are SUGGESTIONS ONLY, chosen to feel premium and festive. Tanya/Michels
+   should treat these as a starting point to approve, tweak, or replace.
+   ========================================================================== */
+
+:root {
+  /* --- Core brand colours (from supplied logo) --- */
+  --michels-navy: #263049;
+  --michels-navy-dark: #1a2233;
+  --michels-white: #ffffff;
+  --michels-cream: #faf7f2;
+
+  /* --- SUGGESTED accent colour (not supplied by Michels — confirm before final use) --- */
+  --michels-gold: #c79a4b;
+  --michels-gold-light: #e4c888;
+
+  /* --- Text colours --- */
+  --michels-text: #2b2b2b;
+  --michels-text-soft: #5c6270;
+
+  /* --- SUGGESTED fonts (not supplied by Michels — confirm before final use) ---
+     Playfair Display = elegant serif for headings/titles
+     Inter = clean, highly readable sans-serif for buttons/labels/body UI  */
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* --- Shared spacing / shape --- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 8px 30px rgba(26, 34, 51, 0.18);
+  --shadow-strong: 0 20px 60px rgba(26, 34, 51, 0.35);
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Michels Catering & Events — Digital Menu</title>
+<meta name="description" content="Michels Catering & Events digital menu flipbook.">
+
+<!-- SUGGESTED fonts (Michels did not supply font files — see brand-theme.css note) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/brand-theme.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Screen-reader announcement region (used for page-change / loading / error messages) -->
+<div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
+<!-- ======================= HEADER ======================= -->
+<header class="mf-header">
+  <div class="mf-header__inner">
+    <img class="mf-header__logo" id="header-logo" src="images/logo.png" alt="Michels Catering & Events logo">
+    <div class="mf-header__titles">
+      <h1 id="menu-title" class="mf-header__title">Menu Title</h1>
+      <p id="menu-subtitle" class="mf-header__subtitle">Subtitle / Season</p>
+    </div>
+  </div>
+  <div class="mf-header__status" id="status-badge" hidden></div>
+</header>
+
+<!-- ======================= MAIN FLIPBOOK ======================= -->
+<main class="mf-stage" id="mf-stage">
+
+  <div class="mf-loading" id="mf-loading">
+    <div class="mf-spinner" aria-hidden="true"></div>
+    <p>Loading the menu…</p>
+  </div>
+
+  <div class="mf-error" id="mf-error" hidden>
+    <p id="mf-error-message">Something went wrong loading this page.</p>
+    <button type="button" class="mf-btn mf-btn--primary" id="mf-retry-btn">Try again</button>
+  </div>
+
+  <div class="mf-book-wrap" id="mf-book-wrap" hidden>
+
+    <!-- Side navigation arrows (desktop/tablet) -->
+    <button type="button" class="mf-arrow mf-arrow--prev" id="btn-prev" aria-label="Previous page">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+    </button>
+
+    <div class="mf-book" id="mf-book" role="group" aria-roledescription="flipbook" aria-label="Menu pages">
+      <img class="mf-page mf-page--current" id="page-current" src="" alt="">
+      <img class="mf-page mf-page--flipping" id="page-flipping" src="" alt="" aria-hidden="true">
+    </div>
+
+    <button type="button" class="mf-arrow mf-arrow--next" id="btn-next" aria-label="Next page">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="m8.6 16.6 1.4 1.4 6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
+    </button>
+  </div>
+
+  <!-- Tap zones for mobile paging (left half / right half of the page) -->
+  <button type="button" class="mf-tapzone mf-tapzone--left" id="tapzone-prev" aria-label="Previous page"></button>
+  <button type="button" class="mf-tapzone mf-tapzone--right" id="tapzone-next" aria-label="Next page"></button>
+</main>
+
+<!-- ======================= TOOLBAR ======================= -->
+<footer class="mf-toolbar" id="mf-toolbar">
+  <div class="mf-toolbar__group mf-toolbar__group--left">
+    <button type="button" class="mf-icon-btn" id="btn-thumbnails" aria-label="Show page thumbnails" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>
+      <span>Pages</span>
+    </button>
+    <button type="button" class="mf-icon-btn" id="btn-zoom" aria-label="Zoom in on this page">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5L20.5 19zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9"/></svg>
+      <span>Zoom</span>
+    </button>
+    <button type="button" class="mf-icon-btn" id="btn-fullscreen" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 9h-3v2h5v-5h-2zm-3-14v2h3v3h2V5z"/></svg>
+      <span>Full screen</span>
+    </button>
+  </div>
+
+  <div class="mf-toolbar__group mf-toolbar__group--center">
+    <label class="mf-pagejump">
+      <span class="sr-only">Go to page</span>
+      <input type="number" id="page-jump-input" min="1" value="1" aria-label="Current page number">
+    </label>
+    <span class="mf-pagejump__of">/ <span id="page-total">1</span></span>
+  </div>
+
+  <div class="mf-toolbar__group mf-toolbar__group--right">
+    <a class="mf-icon-btn" id="btn-download" href="#" download>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5zM13 4h-2v8H8l4 4 4-4h-3z"/></svg>
+      <span>Download PDF</span>
+    </a>
+    <button type="button" class="mf-icon-btn" id="btn-share" aria-label="Share this menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.4.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.1c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.7 1.3 3 3 3s3-1.3 3-3-1.3-3-3-3"/></svg>
+      <span>Share</span>
+    </button>
+    <a class="mf-btn mf-btn--enquiry" id="btn-enquiry" href="#" target="_blank" rel="noopener">Enquire Now</a>
+  </div>
+</footer>
+
+<!-- ======================= THUMBNAIL DRAWER ======================= -->
+<div class="mf-drawer" id="thumb-drawer" hidden role="dialog" aria-label="Page thumbnails" aria-modal="false">
+  <div class="mf-drawer__header">
+    <h2>All Pages</h2>
+    <button type="button" class="mf-icon-btn" id="btn-close-thumbs" aria-label="Close page thumbnails">✕</button>
+  </div>
+  <div class="mf-drawer__grid" id="thumb-grid"></div>
+</div>
+
+<!-- ======================= ZOOM MODAL ======================= -->
+<div class="mf-zoom-modal" id="zoom-modal" hidden role="dialog" aria-modal="true" aria-label="Zoomed page view">
+  <button type="button" class="mf-icon-btn mf-zoom-modal__close" id="btn-close-zoom" aria-label="Close zoom view">✕</button>
+  <div class="mf-zoom-modal__viewport" id="zoom-viewport">
+    <img id="zoom-image" src="" alt="Zoomed menu page">
+  </div>
+  <div class="mf-zoom-modal__hint">Scroll, pinch, or use the buttons to zoom. Drag to pan.</div>
+  <div class="mf-zoom-modal__controls">
+    <button type="button" class="mf-icon-btn" id="btn-zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" class="mf-icon-btn" id="btn-zoom-reset" aria-label="Reset zoom">Reset</button>
+    <button type="button" class="mf-icon-btn" id="btn-zoom-in" aria-label="Zoom in">+</button>
+  </div>
+</div>
+
+<!-- ======================= CONTACT STRIP ======================= -->
+<div class="mf-contact-strip" id="contact-strip">
+  <a id="contact-phone" href="tel:" class="mf-contact-strip__item">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.7 5.1 6.5 6.5l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.4 0 .8-.2 1z"/></svg>
+    <span id="contact-phone-label">Call Michels</span>
+  </a>
+  <a id="contact-email" href="mailto:" class="mf-contact-strip__item">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>
+    <span id="contact-email-label">Email Michels</span>
+  </a>
+  <a id="contact-website" href="#" target="_blank" rel="noopener" class="mf-contact-strip__item">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m6.9 6h-3a15.6 15.6 0 0 0-1.4-4.2A8 8 0 0 1 18.9 8M12 4c.8 1.1 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.9 1.9-4M4.3 14a8 8 0 0 1 0-4h3.4a16.7 16.7 0 0 0 0 4zm.8 2h3a15.6 15.6 0 0 0 1.4 4.2A8 8 0 0 1 5.1 16m3-8h-3a8 8 0 0 1 4.4-4.2A15.6 15.6 0 0 0 8.1 8M12 20c-.8-1.1-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.9-1.9 4m2.4-6H9.6a14.7 14.7 0 0 1 0-4h4.8a14.7 14.7 0 0 1 0 4m.2 5.8c.6-1.3 1.1-2.7 1.4-4.2h3a8 8 0 0 1-4.4 4.2M16.3 14a16.7 16.7 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg>
+    <span id="contact-website-label">Visit our website</span>
+  </a>
+</div>
+
+<script src="menu-content.js"></script>
+<script src="js/flipbook.js"></script>
+</body>
+</html>
