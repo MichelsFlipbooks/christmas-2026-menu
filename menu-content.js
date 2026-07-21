@@ -28,7 +28,7 @@ window.MENU_CONTENT = {
     title: "Michels Christmas & Festive Catering Menu",
     subtitle: "2026 – 2027 · North Queensland",
     shortTitle: "Michels-Christmas-Menu-2026-2027",
-    status: "approved",
+    status: "published",
     logo: "images/logo.png",
     brandColorPrimary: "#263049",
     brandColorPrimaryDark: "#1a2233",
