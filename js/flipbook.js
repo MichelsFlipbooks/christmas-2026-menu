@@ -150,6 +150,12 @@
   // The cover (first page) and the very last page are always shown alone,
   // like the front/back cover of a real book; everything in between pairs
   // up left-right. On narrow screens every page is its own spread.
+  //
+  // A page can opt out of pairing by setting `spreadAlone: true` in
+  // menu-content.js — it will show by itself and reset which side (left
+  // or right) every following page falls on. This is how a full-page
+  // photo gets forced onto the right-hand page instead of wherever it
+  // would otherwise have landed.
   function buildSpreads() {
     const n = DATA.pages.length;
     spreads = [];
@@ -160,13 +166,20 @@
       return;
     }
 
-    spreads.push([0]);
-    let i = 1;
-    while (i < n - 1) {
-      spreads.push([i, i + 1]);
-      i += 2;
+    let i = 0;
+    while (i < n) {
+      const isFirstOrLast = i === 0 || i === n - 1;
+      const forcedAlone = !!DATA.pages[i].spreadAlone;
+      const nextForcedAlone = i + 1 < n && !!DATA.pages[i + 1].spreadAlone;
+
+      if (isFirstOrLast || forcedAlone || i + 1 >= n || nextForcedAlone) {
+        spreads.push([i]);
+        i += 1;
+      } else {
+        spreads.push([i, i + 1]);
+        i += 2;
+      }
     }
-    if (i === n - 1) spreads.push([i]); // leftover single page (back cover)
   }
 
   function spreadIndexForPage(pageIndex) {

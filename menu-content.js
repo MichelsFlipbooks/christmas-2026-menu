@@ -47,7 +47,7 @@ window.MENU_CONTENT = {
 
   pages: [
     { image: "images/page-01.png", alt: "Cover — Christmas Collection '26, trusted to cater more than 2,000 celebrations every year" },
-    { image: "images/page-02.png", alt: "Inside — contents page listing A Message from Tanya, Christmas Mains, Hot Sides, Fresh Salads, Desserts, Chef's Curated Menus, Christmas Inspiration, Preparing Your Feast and Ordering" },
+    { image: "images/page-02.png", alt: "Inside — contents page listing A Message from Tanya, Christmas Mains, Hot Sides, Fresh Salads, Desserts, Chef's Curated Menus, Christmas Inspiration, Preparing Your Feast and Ordering", spreadAlone: true },
     { image: "images/page-03.png", alt: "A Message from Tanya — a personal note from Managing Director Tanya Roberts introducing the 2026 Christmas Collection" },
     { image: "images/page-04.png", alt: "Full-page photo of sliced glazed Christmas ham" },
     { image: "images/page-05.png", alt: "Christmas Mains — Pre-Sliced Locally Smoked Ham, Roasted Duck with Charred Orange Cheeks, Slow-Roasted Lamb Shoulder, Slow-Cooked Beef Shoulder, Seafood Bisque Lasagne, Rosemary and Fennel Porchetta, and Cranberry and Pistachio Stuffed Chicken, with prices" },
@@ -56,7 +56,7 @@ window.MENU_CONTENT = {
     { image: "images/page-08.png", alt: "Full-page photo of Green Goddess potato salad" },
     { image: "images/page-09.png", alt: "Christmas Festive Salads — Summer Harvest Brown Rice Salad, Hot Honey Quinoa and Kale Slaw, Green Freekeh Salad, Green Goddess Potato Salad, Crisp Green Bean Salad, and Chopped Beetroot Salad, with prices" },
     { image: "images/page-10.png", alt: "Full-page photo of passionfruit and condensed milk tart with mango" },
-    { image: "images/page-11.png", alt: "Christmas Desserts — Passionfruit and Condensed Milk Tart, Traditional Plum Pudding, Christmas Summer Fruit Crumble, and Steamed Chocolate Pudding, with prices" },
+    { image: "images/page-11.png", alt: "Christmas Desserts — Passionfruit and Condensed Milk Tart, Traditional Plum Pudding, Christmas Summer Fruit Crumble, and Steamed Chocolate Pudding, with prices", spreadAlone: true },
     { image: "images/page-12.png", alt: "Choose From Our Chef's Curated Menus — three ready-made package options: The Classic Christmas ($360, 12 guests), The Extended Family ($540, 18 guests), and The Indulgence Feast ($680, 24 guests), each listing chef-recommended dishes and price per person" },
     { image: "images/page-13.png", alt: "Full-page photo of a shared Christmas table with the quote: Christmas isn't about cooking all day. It's about being at the table when everyone else is" },
     { image: "images/page-14.png", alt: "Pairing Recommendations — Your Christmas Cheat Sheet, a table matching each main dish to its perfect side pairings" },
